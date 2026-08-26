@@ -1,313 +1,544 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>slopkit</title>
-<link rel="preload" href="slopkit/cat.jpg" as="image">
-<link rel="preload" href="slopkit/mmhmm-cats-ps5.gif" as="image">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
-<style>
-  html, body {
-    margin: 0; padding: 0; height: 100%;
-    background-color: #08080f;
-    background-image: radial-gradient(circle at 50% 50%, #0d122b 0%, #060713 60%, #020205 100%);
-    color: #c8ced8;
-    font-family: 'Outfit', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    overflow: hidden;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-  }
-  
-  /* Animated glowing blur orbs */
-  .orb {
-    position: absolute;
-    border-radius: 50%;
-    filter: blur(140px);
-    z-index: 0;
-    opacity: 0.3;
-    pointer-events: none;
-  }
-  .orb-1 {
-    width: 350px;
-    height: 350px;
-    background: radial-gradient(circle, #0052d4 0%, #4364f7 50%, transparent 100%);
-    top: -50px;
-    left: -50px;
-    animation: float1 25s infinite alternate ease-in-out;
-  }
-  .orb-2 {
-    width: 450px;
-    height: 450px;
-    background: radial-gradient(circle, #b06ab3 0%, #4568dc 60%, transparent 100%);
-    bottom: -100px;
-    right: -100px;
-    animation: float2 30s infinite alternate ease-in-out;
-  }
-  
-  @keyframes float1 {
-    0% { transform: translate(0, 0) scale(1); }
-    100% { transform: translate(120px, 90px) scale(1.3); }
-  }
-  @keyframes float2 {
-    0% { transform: translate(0, 0) scale(1.3); }
-    100% { transform: translate(-100px, -80px) scale(0.95); }
-  }
-
-  #wrap {
-    position: relative;
-    z-index: 1;
-    height: auto;
-    width: 90%;
-    max-width: 440px;
-    box-sizing: border-box;
-    display: flex; flex-direction: column;
-    align-items: center; justify-content: center;
-    gap: 24px;
-    padding: 48px 36px;
-    background: rgba(13, 17, 33, 0.45);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 28px;
-    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6), 
-                inset 0 1px 0px rgba(255, 255, 255, 0.1);
-    transform: translateY(0);
-    animation: fadeInCard 1.2s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-
-  @keyframes fadeInCard {
-    from { opacity: 0; transform: translateY(30px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-
-  .header-container {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
-
-  .logo {
-    margin: 0;
-    font-family: 'Space Grotesk', sans-serif;
-    font-size: 38px;
-    font-weight: 800;
-    letter-spacing: 0.1em;
-    background: linear-gradient(135deg, #00c6ff 0%, #0072ff 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    text-shadow: 0 0 40px rgba(0, 198, 255, 0.2);
-  }
-
-  .version-badge {
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.05em;
-    color: #00c6ff;
-    background: rgba(0, 198, 255, 0.1);
-    border: 1px solid rgba(0, 198, 255, 0.25);
-    padding: 3px 8px;
-    border-radius: 20px;
-    text-transform: uppercase;
-  }
-
-  .tagline {
-    margin: -10px 0 6px 0;
-    font-size: 15px;
-    color: #8c9abc;
-    font-weight: 500;
-    letter-spacing: 0.05em;
-    text-align: center;
-  }
-
-  .hud-container {
-    position: relative;
-    width: 140px;
-    height: 140px;
-    margin: 10px 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-  
-  .hud-ring-outer {
-    position: absolute;
-    width: 130px;
-    height: 130px;
-    border: 2px dashed rgba(0, 198, 255, 0.35);
-    border-radius: 50%;
-    animation: rotateDashed 25s linear infinite;
-  }
-
-  .hud-ring-inner {
-    position: absolute;
-    width: 100px;
-    height: 100px;
-    border: 2px solid rgba(0, 198, 255, 0.12);
-    border-radius: 50%;
-    background: radial-gradient(circle, rgba(0, 114, 255, 0.15) 0%, transparent 70%);
-    box-shadow: 0 0 25px rgba(0, 198, 255, 0.1);
-  }
-  
-  .hud-core-pulse {
-    position: absolute;
-    width: 28px;
-    height: 28px;
-    background: linear-gradient(135deg, #00c6ff 0%, #0072ff 100%);
-    border-radius: 50%;
-    box-shadow: 0 0 20px rgba(0, 198, 255, 0.6);
-    animation: corePulseGlow 2.5s infinite ease-in-out;
-  }
-  
-  @keyframes rotateDashed {
-    100% { transform: rotate(360deg); }
-  }
-  
-  @keyframes corePulseGlow {
-    0% { transform: scale(0.9); opacity: 0.6; box-shadow: 0 0 15px rgba(0, 198, 255, 0.5); }
-    50% { transform: scale(1.1); opacity: 1; box-shadow: 0 0 30px rgba(0, 198, 255, 0.9); }
-    100% { transform: scale(0.9); opacity: 0.6; box-shadow: 0 0 15px rgba(0, 198, 255, 0.5); }
-  }
-
-  #actions {
-    display: flex; flex-direction: column; gap: 14px;
-    width: 100%;
-    align-items: center; justify-content: center;
-  }
-
-  .action {
-    box-sizing: border-box; 
-    display: inline-block; 
-    width: 100%;
-    max-width: 240px;
-    padding: 16px 30px; 
-    border: none;
-    border-radius: 16px; 
-    color: #fff;
-    background: linear-gradient(135deg, #0072ff, #00c6ff);
-    box-shadow: 0 12px 35px rgba(0, 114, 255, 0.35), 
-                inset 0 1px 0px rgba(255,255,255,0.3);
-    font-family: 'Space Grotesk', sans-serif;
-    font-weight: 700; 
-    font-size: 17px;
-    letter-spacing: .08em; 
-    text-align: center;
-    text-decoration: none;
-    text-transform: uppercase;
-    cursor: pointer;
-    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-    position: relative;
-    overflow: hidden;
-  }
-
-  .action::before {
-    content: '';
-    position: absolute;
-    top: 0; left: -100%; width: 100%; height: 100%;
-    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
-    transition: all 0.6s ease;
-  }
-
-  .action:hover::before {
-    left: 100%;
-  }
-
-  .action:hover, .action:focus {
-    outline: none; 
-    transform: translateY(-4px);
-    box-shadow: 0 18px 45px rgba(0, 114, 255, 0.5), 
-                0 0 0 3px rgba(0, 198, 255, 0.3);
-  }
-  
-  .action:active { 
-    transform: translateY(1px); 
-    box-shadow: 0 6px 20px rgba(0, 114, 255, 0.4);
-  }
-
-  .action.secondary {
-    color: #a9b1d6; 
-    background: linear-gradient(135deg, #1f2335, #1a1b26);
-    border: 1px solid rgba(255, 255, 255, 0.05);
-    box-shadow: 0 10px 25px rgba(0,0,0,0.3);
-  }
-  .action.secondary:hover, .action.secondary:focus { 
-    box-shadow: 0 15px 35px rgba(0,0,0,0.4), 0 0 0 3px rgba(140, 154, 188, 0.3);
-    color: #fff;
-    border-color: rgba(255, 255, 255, 0.15);
-  }
-  
-  .action.done {
-    color: #effff4; 
-    background: linear-gradient(135deg, #10b981, #059669);
-    box-shadow: 0 12px 35px rgba(16, 185, 129, 0.35);
-    pointer-events: none;
-  }
-
-  #status { 
-    min-height: 1.5em; 
-    color: #565f89; 
-    font-size: 13px; 
-    font-family: 'JetBrains Mono', monospace;
-    font-weight: 500;
-    letter-spacing: 0.02em;
-    background: rgba(0, 0, 0, 0.2);
-    padding: 6px 14px;
-    border-radius: 8px;
-    border: 1px solid rgba(255, 255, 255, 0.03);
-    display: inline-block;
-  }
-
-  @media (max-width: 650px) {
-    #wrap { 
-      width: 90%; 
-      padding: 36px 24px;
-      gap: 20px;
-    }
-    .logo {
-      font-size: 32px;
-    }
-    .action { width: 100%; }
-  }
-</style>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>PS5 Cyber Exploit Suite</title>
+    <meta name="description" content="Next-Gen PlayStation 5 WebKit Exploit Host & Payload Management Suite">
+    <link rel="stylesheet" href="ui/modern.css">
 </head>
 <body>
 
-<div class="orb orb-1"></div>
-<div class="orb orb-2"></div>
+    <!-- Particle Energy Canvas -->
+    <canvas id="particle-canvas"></canvas>
 
-<div id="wrap">
-  <div class="header-container">
-    <h1 class="logo">SLOPKIT</h1>
-    <span class="version-badge">v1.0</span>
-  </div>
-  <p class="tagline">PlayStation 5 Exploit Host</p>
+    <div class="app-container">
+        
+        <!-- Header -->
+        <header class="cyber-header">
+            <div class="brand-wrapper">
+                <div class="brand-logo-glow">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+                    </svg>
+                </div>
+                <div class="brand-text">
+                    <h1>CYBER PS5 SUITE</h1>
+                    <span class="version-tag">RELEASE v131 • POOPSPLOIT &amp; P2JB</span>
+                </div>
+            </div>
 
-  <div class="hud-container">
-    <div class="hud-ring-outer"></div>
-    <div class="hud-ring-inner"></div>
-    <div class="hud-core-pulse"></div>
-  </div>
+            <div class="header-status-group">
+                <!-- System Time -->
+                <div class="status-pill">
+                    <span style="color: var(--accent);">🕒</span>
+                    <span id="live-clock" style="font-family: var(--font-mono); font-weight: 700;">--:--:--</span>
+                </div>
 
-  <div id="actions">
-    <a id="start" class="action"
-       href="slopkit/poops.html?go=1&amp;auto=1&amp;trigger=netcontrol&amp;payload=1&amp;autopayload=kstuff.elf,shadowmountplus.elf,ftpsrv-ps5.elf&amp;v=17"
-       tabindex="0">LAUNCH</a>
-    <a id="payloads" class="action secondary"
-       href="slopkit/payloads.html"
-       tabindex="0">PAYLOADS</a>
-  </div>
-  <div id="status">READY</div>
-</div>
+                <!-- PS5 Firmware Status -->
+                <div class="status-pill" id="ps5-status-pill">
+                    <span class="pulse-dot warn"></span>
+                    <span class="status-text">Detecting PS5...</span>
+                </div>
 
-<script>try {
-    var q = new URLSearchParams(location.search);
-    var start = document.getElementById("start");
-    start.focus();
-} catch (e) {}
-</script>
+                <!-- Offline Cache Status -->
+                <div class="status-pill" id="cache-status-pill">
+                    <span class="pulse-dot online"></span>
+                    <span class="status-text">Offline Ready</span>
+                </div>
 
+                <!-- Action Controls -->
+                <div class="header-actions">
+                    <button class="icon-btn" id="btn-open-settings" title="Settings & Themes">
+                        ⚙️
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- System Announcement / Dynamic Alert -->
+        <div class="system-banner" id="system-banner">
+            <div id="system-banner-text">
+                <strong>Console Status:</strong> Checking compatibility...
+            </div>
+            <span class="badge badge-fw" id="fw-badge">Scanning</span>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <nav class="cyber-nav-tabs">
+            <button class="tab-btn active" data-tab="exploits">
+                <span>⚡</span> Exploits &amp; Launch
+            </button>
+            <button class="tab-btn" data-tab="payloads">
+                <span>📦</span> Payload Hub &amp; Sender
+            </button>
+            <button class="tab-btn" data-tab="diagnostics">
+                <span>🔬</span> Diagnostics &amp; WebKit
+            </button>
+            <button class="tab-btn" data-tab="offsets">
+                <span>💾</span> Offsets Database
+            </button>
+            <button class="tab-btn" data-tab="recovery">
+                <span>🛡️</span> Panic Recovery &amp; Safety
+            </button>
+        </nav>
+
+        <!-- ===================================================================
+             TAB 1: EXPLOITS & LAUNCH
+             =================================================================== -->
+        <main class="tab-content-panel active" id="tab-exploits">
+            <div class="section-header">
+                <h2 class="section-title">Exploit Launcher</h2>
+                <p class="section-subtitle">Select the exploit optimized for your PlayStation 5 firmware version</p>
+            </div>
+
+            <div class="exploit-grid">
+                
+                <!-- CARD 1: Poopsploit -->
+                <div class="cyber-card" id="card-poops">
+                    <div>
+                        <div class="card-top-bar">
+                            <span class="badge badge-fw">FW 7.00 – 12.00</span>
+                            <span class="badge badge-rec badge-status">Ready</span>
+                            <span class="badge badge-time">⏱ ~15–30s</span>
+                        </div>
+
+                        <h3 class="exploit-card-title">
+                            <span>Poopsploit</span>
+                        </h3>
+                        <p class="exploit-desc">
+                            High-speed IPv6 <code>rthdr</code> Use-After-Free exploit. Reliable, immediate kernel ROP trigger with automatic stage clean-up.
+                        </p>
+
+                        <div class="exploit-specs">
+                            <div class="spec-item">
+                                <span class="spec-label">Vulnerability</span>
+                                <span class="spec-val">IPv6 rthdr UAF</span>
+                            </div>
+                            <div class="spec-item">
+                                <span class="spec-label">Target Range</span>
+                                <span class="spec-val">7.00 - 12.00</span>
+                            </div>
+                            <div class="spec-item">
+                                <span class="spec-label">Payload Loader</span>
+                                <span class="spec-val">Port 9021</span>
+                            </div>
+                            <div class="spec-item">
+                                <span class="spec-label">Stability</span>
+                                <span class="spec-val" style="color: var(--success);">High (~95%)</span>
+                            </div>
+                        </div>
+
+                        <!-- Options Drawer -->
+                        <button class="options-toggle-btn" data-drawer="drawer-poops">
+                            <span>▼ Advanced Options</span>
+                        </button>
+
+                        <div class="options-drawer" id="drawer-poops">
+                            <div class="option-row">
+                                <span>Null FDs Fix (Prevents panic on exit)</span>
+                                <label class="switch">
+                                    <input type="checkbox" id="opt-poops-nullfds" checked>
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                            <div class="option-row">
+                                <span>NetControl Trigger</span>
+                                <label class="switch">
+                                    <input type="checkbox" id="opt-poops-netcontrol" checked>
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                            <div class="option-row">
+                                <span>Socket Spray Slots</span>
+                                <select class="cyber-input" id="opt-poops-sockets" style="padding: 4px 8px; font-size: 0.8rem; min-width: 80px; flex: 0;">
+                                    <option value="80" selected>80 (Default Safe)</option>
+                                    <option value="64">64 (Low RAM)</option>
+                                    <option value="128">128 (Aggressive)</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <a href="poops.html?go=1&amp;auto=1&amp;trigger=netcontrol&amp;payload=1&amp;nullfds=1&amp;v=131" 
+                           class="cyber-btn" id="btn-launch-poops">
+                            ⚡ Launch Poopsploit
+                        </a>
+                    </div>
+                </div>
+
+                <!-- CARD 2: P2JB -->
+                <div class="cyber-card" id="card-p2jb">
+                    <div>
+                        <div class="card-top-bar">
+                            <span class="badge badge-fw">FW 12.00 – 12.70</span>
+                            <span class="badge badge-rec badge-status">Ready</span>
+                            <span class="badge badge-time">⏱ ~45–70 min</span>
+                        </div>
+
+                        <h3 class="exploit-card-title">
+                            <span>P2JB</span>
+                        </h3>
+                        <p class="exploit-desc">
+                            Deep kernel privilege escalation via <code>cr_ref</code> overflow on <code>kqueueex</code>. Bypasses advanced kernel mitigations on later firmwares.
+                        </p>
+
+                        <div class="exploit-specs">
+                            <div class="spec-item">
+                                <span class="spec-label">Vulnerability</span>
+                                <span class="spec-val">cr_ref kqueueex</span>
+                            </div>
+                            <div class="spec-item">
+                                <span class="spec-label">Target Range</span>
+                                <span class="spec-val">12.00 - 12.70</span>
+                            </div>
+                            <div class="spec-item">
+                                <span class="spec-label">Payload Loader</span>
+                                <span class="spec-val">Port 9021</span>
+                            </div>
+                            <div class="spec-item">
+                                <span class="spec-label">Technique</span>
+                                <span class="spec-val" style="color: var(--accent);">Reference Overflow</span>
+                            </div>
+                        </div>
+
+                        <!-- Options Drawer -->
+                        <button class="options-toggle-btn" data-drawer="drawer-p2jb">
+                            <span>▼ Advanced Options</span>
+                        </button>
+
+                        <div class="options-drawer" id="drawer-p2jb">
+                            <div class="option-row">
+                                <span>Preflight Test (Safe check without leak)</span>
+                                <label class="switch">
+                                    <input type="checkbox" id="opt-p2jb-preflight">
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                            <div class="option-row">
+                                <span>Skip Leak (Stop before Stage 0)</span>
+                                <label class="switch">
+                                    <input type="checkbox" id="opt-p2jb-skipleak">
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <a href="p2jb.html?go=1&amp;auto=1&amp;trigger=netcontrol&amp;payload=1&amp;v=131" 
+                           class="cyber-btn" id="btn-launch-p2jb">
+                            ⚡ Launch P2JB
+                        </a>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Quick Netcat Helper Banner -->
+            <div class="netcat-card">
+                <div class="section-header" style="margin-bottom: 12px;">
+                    <h3 class="section-title" style="font-size: 1.15rem;">Quick Remote Payload Delivery (Port 9021)</h3>
+                    <p class="section-subtitle">If running from a static host (GitHub Pages), send payloads from your PC/Phone using Netcat:</p>
+                </div>
+                <div class="code-box-wrapper">
+                    <code id="quick-nc-cmd">nc &lt;ps5-ip&gt; 9021 &lt; payloads/etaHEN.elf</code>
+                    <button class="copy-btn" data-copy-target="quick-nc-cmd">Copy</button>
+                </div>
+            </div>
+        </main>
+
+        <!-- ===================================================================
+             TAB 2: PAYLOAD HUB & SENDER
+             =================================================================== -->
+        <section class="tab-content-panel" id="tab-payloads">
+            <div class="section-header">
+                <h2 class="section-title">Payload Hub</h2>
+                <p class="section-subtitle">Deploy Homebrew Enablers, Kernel Tools, and Network Daemons directly to PS5</p>
+            </div>
+
+            <!-- Category Filters -->
+            <div style="display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap;">
+                <button class="fw-pill payload-filter-btn selected" data-filter="all">All Payloads</button>
+                <button class="fw-pill payload-filter-btn" data-filter="hen">HEN &amp; Kernel</button>
+                <button class="fw-pill payload-filter-btn" data-filter="tools">System Tools</button>
+                <button class="fw-pill payload-filter-btn" data-filter="server">Network Servers</button>
+            </div>
+
+            <!-- Payloads Grid -->
+            <div class="payloads-grid" id="payloads-grid">
+                <!-- Dynamically populated by modern.js -->
+            </div>
+        </section>
+
+        <!-- ===================================================================
+             TAB 3: DIAGNOSTICS & WEBKIT
+             =================================================================== -->
+        <section class="tab-content-panel" id="tab-diagnostics">
+            <div class="section-header">
+                <h2 class="section-title">System &amp; WebKit Diagnostics</h2>
+                <p class="section-subtitle">Live hardware capability verification and sandbox environment inspection</p>
+            </div>
+
+            <div class="diag-grid">
+                <div class="diag-stat-card">
+                    <div class="diag-icon">🔢</div>
+                    <div class="diag-info">
+                        <h4>64-bit Typed Arrays</h4>
+                        <p id="diag-bigint">Scanning...</p>
+                    </div>
+                </div>
+
+                <div class="diag-stat-card">
+                    <div class="diag-icon">🧵</div>
+                    <div class="diag-info">
+                        <h4>SharedArrayBuffer Threads</h4>
+                        <p id="diag-sab">Scanning...</p>
+                    </div>
+                </div>
+
+                <div class="diag-stat-card">
+                    <div class="diag-icon">🎮</div>
+                    <div class="diag-info">
+                        <h4>Hardware GPU / WebGL</h4>
+                        <p id="diag-webgl">Scanning...</p>
+                    </div>
+                </div>
+
+                <div class="diag-stat-card">
+                    <div class="diag-icon">🔊</div>
+                    <div class="diag-info">
+                        <h4>Web Audio Synthesizer</h4>
+                        <p id="diag-audio">Scanning...</p>
+                    </div>
+                </div>
+
+                <div class="diag-stat-card">
+                    <div class="diag-icon">💾</div>
+                    <div class="diag-info">
+                        <h4>LocalStorage Persistence</h4>
+                        <p id="diag-storage">Scanning...</p>
+                    </div>
+                </div>
+
+                <div class="diag-stat-card">
+                    <div class="diag-icon">🧠</div>
+                    <div class="diag-info">
+                        <h4>Memory Heap Allocation</h4>
+                        <p id="diag-memory">Scanning...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Client Info Card -->
+            <div class="netcat-card" style="margin-top: 24px;">
+                <h3 class="section-title" style="font-size: 1.1rem; margin-bottom: 10px;">Browser Client Fingerprint</h3>
+                <div class="code-box-wrapper" style="font-size: 0.8rem; color: #94a3b8;">
+                    <code id="client-ua-str"></code>
+                </div>
+            </div>
+            <script>document.getElementById("client-ua-str").textContent = navigator.userAgent;</script>
+        </section>
+
+        <!-- ===================================================================
+             TAB 4: OFFSETS DATABASE
+             =================================================================== -->
+        <section class="tab-content-panel" id="tab-offsets">
+            <div class="section-header">
+                <h2 class="section-title">Firmware Offsets Database</h2>
+                <p class="section-subtitle">Explore pre-compiled kernel symbols, gadgets, and offsets for PS5 firmwares 3.00 – 13.20</p>
+            </div>
+
+            <div class="offsets-container">
+                <div class="offsets-header-bar">
+                    <div style="font-weight: 700; color: #fff;">Select Target Firmware:</div>
+                    <input type="text" class="cyber-input" id="offsets-search" placeholder="Search firmware (e.g. 12.00)..." style="max-width: 250px;">
+                </div>
+
+                <div class="offset-pills-row" id="fw-pills-list">
+                    <!-- Populated by modern.js -->
+                </div>
+
+                <pre class="offsets-code-display" id="offsets-code-display">// Select a firmware above to view its verified offsets</pre>
+            </div>
+        </section>
+
+        <!-- ===================================================================
+             TAB 5: PANIC RECOVERY & SAFETY
+             =================================================================== -->
+        <section class="tab-content-panel" id="tab-recovery">
+            <div class="section-header">
+                <h2 class="section-title">Panic Recovery &amp; Safety Guide</h2>
+                <p class="section-subtitle">Important safeguards, crash prevention tips, and safe mode recovery procedures</p>
+            </div>
+
+            <div class="guide-accordion">
+                <div class="guide-item open">
+                    <div class="guide-header">
+                        <span>⚠️ Kernel Panics: Why they happen &amp; how to prevent them</span>
+                        <span>▼</span>
+                    </div>
+                    <div class="guide-content">
+                        <p>After a jailbreak, terminating the WebProcess (e.g. closing the browser or reloading the page immediately) can trigger a kernel panic if a live socket still aliases a kernel object. With the <strong>Null FDs fix</strong> enabled, the table slot is cleaned up cleanly to prevent double-free panics.</p>
+                        <p style="margin-top: 8px;">If a run aborts mid-stage, power cycle the console completely instead of refreshing the webpage.</p>
+                    </div>
+                </div>
+
+                <div class="guide-item">
+                    <div class="guide-header">
+                        <span>🔌 How to perform a Full Power Drain</span>
+                        <span>▼</span>
+                    </div>
+                    <div class="guide-content">
+                        <ol style="padding-left: 20px; line-height: 1.8;">
+                            <li>Hold the PS5 power button until it beeps twice and shuts down completely.</li>
+                            <li>Unplug the AC power cord from the back of the console.</li>
+                            <li>Press the power button 2–3 times while unplugged to discharge remaining motherboard capacitors.</li>
+                            <li>Wait 30 seconds, plug the AC cord back in, and power on.</li>
+                        </ol>
+                    </div>
+                </div>
+
+                <div class="guide-item">
+                    <div class="guide-header">
+                        <span>🛠️ Safe Mode &amp; Database Rebuild (Fixing fsck major &gt; 0)</span>
+                        <span>▼</span>
+                    </div>
+                    <div class="guide-content">
+                        <p>Repeated sudden crashes can degrade the internal SSD filesystem. If the boot screen reports file system repair:</p>
+                        <ol style="padding-left: 20px; margin-top: 8px; line-height: 1.8;">
+                            <li>Turn off the console completely.</li>
+                            <li>Hold the power button until you hear a <strong>second beep</strong> (approx. 7 seconds).</li>
+                            <li>Connect your DualSense controller via USB cable and press the PS button.</li>
+                            <li>Select <strong>Option 5: Clear Cache and Rebuild Database → Rebuild Database</strong>.</li>
+                        </ol>
+                    </div>
+                </div>
+
+                <div class="guide-item">
+                    <div class="guide-header">
+                        <span>⏱️ Understanding P2JB Execution Time (~1 Hour)</span>
+                        <span>▼</span>
+                    </div>
+                    <div class="guide-content">
+                        <p>P2JB utilizes a <code>cr_ref</code> integer overflow on <code>kqueueex</code>. The refcount must be incremented billions of times to overflow, which takes approximately 45 to 70 minutes with no on-screen output. <strong>This is completely normal.</strong> Do not touch the controller or close the browser while P2JB is running.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================
+             MODALS
+             =================================================================== -->
+
+        <!-- Netcat Assistant Modal -->
+        <div class="cyber-modal-overlay" id="modal-nc">
+            <div class="cyber-modal">
+                <div class="modal-header">
+                    <h3 class="modal-title" id="nc-modal-title">Send Payload to PS5</h3>
+                    <button class="modal-close-btn">&times;</button>
+                </div>
+                
+                <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 16px;">
+                    Enter your PlayStation 5 local IP address to generate ready-to-run Netcat delivery commands:
+                </p>
+
+                <div class="nc-input-group">
+                    <input type="text" class="cyber-input" id="nc-ip-input" placeholder="e.g. 192.168.1.100">
+                </div>
+
+                <div style="margin-bottom: 14px;">
+                    <span style="font-size: 0.78rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Windows (PowerShell)</span>
+                    <div class="code-box-wrapper" style="margin-top: 4px;">
+                        <code id="nc-cmd-pwsh"></code>
+                        <button class="copy-btn" data-copy-target="nc-cmd-pwsh">Copy</button>
+                    </div>
+                </div>
+
+                <div>
+                    <span style="font-size: 0.78rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Linux / macOS / Android Termux (Bash)</span>
+                    <div class="code-box-wrapper" style="margin-top: 4px;">
+                        <code id="nc-cmd-bash"></code>
+                        <button class="copy-btn" data-copy-target="nc-cmd-bash">Copy</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Settings & Theme Customizer Modal -->
+        <div class="cyber-modal-overlay" id="modal-settings">
+            <div class="cyber-modal">
+                <div class="modal-header">
+                    <h3 class="modal-title">Suite Settings &amp; Customization</h3>
+                    <button class="modal-close-btn">&times;</button>
+                </div>
+
+                <div style="margin-bottom: 18px;">
+                    <span style="font-size: 0.85rem; font-weight: 700; color: #fff;">Accent Color Theme</span>
+                    <div class="theme-picker-grid">
+                        <div class="theme-swatch" data-theme-name="cyan">
+                            <span class="swatch-color" style="background: #00f0ff; box-shadow: 0 0 8px #00f0ff;"></span>
+                            <span>Cyber Cyan</span>
+                        </div>
+                        <div class="theme-swatch" data-theme-name="playstation">
+                            <span class="swatch-color" style="background: #0070f3; box-shadow: 0 0 8px #0070f3;"></span>
+                            <span>PlayStation</span>
+                        </div>
+                        <div class="theme-swatch" data-theme-name="violet">
+                            <span class="swatch-color" style="background: #d946ef; box-shadow: 0 0 8px #d946ef;"></span>
+                            <span>Neon Violet</span>
+                        </div>
+                        <div class="theme-swatch" data-theme-name="matrix">
+                            <span class="swatch-color" style="background: #00ff88; box-shadow: 0 0 8px #00ff88;"></span>
+                            <span>Matrix Green</span>
+                        </div>
+                        <div class="theme-swatch" data-theme-name="crimson">
+                            <span class="swatch-color" style="background: #ff0055; box-shadow: 0 0 8px #ff0055;"></span>
+                            <span>Blood Crimson</span>
+                        </div>
+                        <div class="theme-swatch" data-theme-name="gold">
+                            <span class="swatch-color" style="background: #ffb703; box-shadow: 0 0 8px #ffb703;"></span>
+                            <span>Cyber Gold</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="display: flex; flex-direction: column; gap: 12px; border-top: 1px solid var(--border-color); padding-top: 16px;">
+                    <div class="option-row">
+                        <span style="color: #fff; font-size: 0.9rem;">Web Audio Synthetic SFX</span>
+                        <label class="switch">
+                            <input type="checkbox" id="opt-settings-sfx" checked onchange="localStorage.setItem('ps5_sfx', this.checked ? '1' : '0'); window.CyberPS5.playSfx('click');">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="option-row">
+                        <span style="color: #fff; font-size: 0.9rem;">Interactive Particle Background</span>
+                        <label class="switch">
+                            <input type="checkbox" id="opt-settings-particles" checked onchange="localStorage.setItem('ps5_particles', this.checked ? '1' : '0');">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer / Credits -->
+        <footer class="cyber-footer">
+            <div style="font-weight: 800; letter-spacing: 0.15em; color: var(--accent); margin-bottom: 6px; text-transform: uppercase;">
+                Credits &amp; Greetz
+            </div>
+            <p class="credits-names">
+                zecoxao, ChendoChap, abc/psfree, idlesauce, flat_z, TheFlow, c0w-ar, earthonion, SIStro, egycnq, abkarino, gezine, Dr.Yenyen, StonedModder, VoidWhisper, EchoStretch, BestPig, AlAzif, drakmor, hzhreal, hammer-83, ntfargo, shahrilnet, Znullptr, LM, ItsJokerZz, cblock, BeLegal
+            </p>
+            <p style="margin-top: 8px; color: var(--text-muted); font-size: 0.75rem;">
+                Based on the slopkit WebKit engine by j0rdy • Next-Gen Cyber Theme Architecture
+            </p>
+        </footer>
+
+    </div>
+
+    <!-- Main Logic Script -->
+    <script src="ui/modern.js"></script>
 </body>
 </html>
